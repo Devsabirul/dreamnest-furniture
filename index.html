@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, user-scalable=0"
+    />
+
+    <title>Dreamnest Furniture</title>
+    <link
+      rel="stylesheet"
+      type="text/css"
+      href="assets/css/bootstrap.min.css"
+    />
+    <link
+      rel="stylesheet"
+      type="text/css"
+      href="assets/css/font-awesome.min.css"
+    />
+    <link rel="stylesheet" type="text/css" href="assets/css/style.css" />
+    <!--[if lt IE 9]>
+      <script src="assets/js/html5shiv.min.js"></script>
+      <script src="assets/js/respond.min.js"></script>
+    <![endif]-->
+  </head>
+
+  <body>
+    <div class="main-wrapper">
+      <div class="header">
+        <div class="header-left">
+          <a href="/" class="logo">
+            <span>Dreamnest Furniture</span>
+          </a>
+        </div>
+        <a id="mobile_btn" class="mobile_btn float-left" href="#sidebar"
+          ><i class="fa fa-bars"></i
+        ></a>
+        <ul class="nav user-menu float-right">
+          <li class="nav-item">
+            <a
+              href="#"
+              class="dropdown-toggle nav-link user-link"
+              data-toggle="dropdown"
+            >
+              <span class="user-img"> <span>Login</span></span>
+            </a>
+          </li>
+        </ul>
+        <div class="dropdown mobile-user-menu float-right">
+          <a
+            href="#"
+            class="nav-link dropdown-toggle"
+            data-toggle="dropdown"
+            aria-expanded="false"
+            ><i class="fa fa-ellipsis-v"></i
+          ></a>
+          <div class="dropdown-menu dropdown-menu-right">
+            <a class="dropdown-item" href="#">Login</a>
+          </div>
+        </div>
+      </div>
+      <!-- welcome section show  -->
+      <div style="margin-top: 56px">
+        <div class="row p-2">
+          <div class="col-12">
+            <marquee
+              style="
+                font-size: 20px;
+                font-family: system-ui, -apple-system, BlinkMacSystemFont,
+                  'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans',
+                  'Helvetica Neue', sans-serif;
+                font-weight: bold;
+              "
+            >
+              স্বপ্নের আসবাবপত্র ডিজাইন সেন্টারে আপনাকে স্বাগতম। মো: সুমন
+              চৌধুরী, মোবাইল: 01851-954437
+            </marquee>
+          </div>
+        </div>
+        <hr style="margin-top: -5px" />
+      </div>
+      <!-- product view  -->
+      <div class="container-fluid" id="show-product-wrap">
+        <div class="row g-2" id="product-grid"></div>
+      </div>
+    </div>
+    <script src="https://code.jquery.com/jquery-3.7.1.slim.min.js"></script>
+    <script src="assets/js/popper.min.js"></script>
+    <script src="assets/js/bootstrap.min.js"></script>
+    <script src="assets/js/jquery.slimscroll.js"></script>
+    <script src="assets/js/app.js"></script>
+
+    <script type="module">
+      // Initialize Firebase
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.10.0/firebase-app.js";
+      import {
+        getDatabase,
+        ref,
+        set,
+        child,
+        update,
+        remove,
+        onValue,
+        get,
+      } from "https://www.gstatic.com/firebasejs/10.10.0/firebase-database.js";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyAJckKQhu0_82Ps6PkqgQDv2S5yFrKCTe0",
+        authDomain: "dreamnest-furniture.firebaseapp.com",
+        projectId: "dreamnest-furniture",
+        storageBucket: "dreamnest-furniture.firebasestorage.app",
+        messagingSenderId: "225776215646",
+        appId: "1:225776215646:web:521bdf47c7b961f65936cf",
+        measurementId: "G-KX98EXGWKV",
+      };
+
+      // Initialize Firebase
+      const app = initializeApp(firebaseConfig);
+      const db = getDatabase();
+
+      function insertData() {
+        // Generate a unique ID for the namebox
+        const Id = generateUniqueId();
+
+        // Set the data with the generated ID
+        set(ref(db, "furniture/" + Id), {
+          pdname: "Bravo Metal door Elite Design 7 X 4 LH",
+          img_1:
+            "https://img.freepik.com/free-photo/japanese-house-entrance_23-2149445300.jpg",
+          img_2:
+            "https://img.freepik.com/free-photo/japanese-house-entrance_23-2149445300.jpg",
+          img_3:
+            "https://img.freepik.com/free-photo/japanese-house-entrance_23-2149445300.jpg",
+        })
+          .then((v) => {
+            console.log(v);
+          })
+          .catch((error) => {});
+      }
+
+      // Function to generate a unique ID
+      function generateUniqueId() {
+        return "_" + Math.random().toString(36).substr(2, 9);
+      }
+
+      //   insertData();
+
+      function fetchDataAndRender() {
+        const productsContainer = document.getElementById("product-grid");
+
+        // Clear previous data
+        productsContainer.innerHTML = "";
+
+        // Reference to the 'furniture' node
+        const furnitureRef = ref(db, "furniture");
+
+        // Fetch data from Firebase
+        onValue(
+          furnitureRef,
+          (snapshot) => {
+            const data = snapshot.val();
+            if (data) {
+              const keys = Object.keys(data).reverse();
+              // Iterate over each product
+              keys.forEach((key) => {
+                const product = data[key];
+
+                // Truncate product name if it exceeds 20 characters
+                const truncatedName =
+                  product.pdname.length > 13
+                    ? product.pdname.substring(0, 13) + "..."
+                    : product.pdname;
+
+                // Create Bootstrap column for each product
+                const productColumn = document.createElement("div");
+                productColumn.className = "col-lg-2 col-md-4 col-6";
+                productColumn.style.height = "275.37px";
+                productColumn.innerHTML = `
+                            <div class="card" style="cursor: pointer;">
+                                <a href="single-view.html?id=${key}" > 
+                                    <div class="card-img p-2">
+                                        <img class="card-img-top" src="${product.img_1}" alt="Product image">
+                                    </div>
+                                    <div class="card-title" style="cursor: pointer;">
+                                        <span class="ms-2">${truncatedName}</span>
+                                    </div>
+                                </a>
+                                    <div class="p-1 pb-2" style="margin-top: -18px;">
+                                        <a href="https://wa.me/+8801851954437?text=হায় স্যার, আমি এই পন্যটি চাই : ${window.location.href}/single-view.html?id=${key}" target="_blank" style="background-color: #2C2F38;" class="btn btn-sm btn-secondary w-100">Whatsapp</a>
+                                    </div>
+                            </div>
+                        `;
+                productsContainer.appendChild(productColumn);
+              });
+            } else {
+              // Handle case where no data is available
+              productsContainer.innerHTML = "<p>No products available</p>";
+            }
+          },
+          (error) => {
+            console.error("Error fetching data: ", error);
+          }
+        );
+      }
+
+      // Call fetchDataAndRender when the page loads
+      window.addEventListener("load", fetchDataAndRender);
+    </script>
+
+    <script src="assets/js/index.js"></script>
+  </body>
+</html>
